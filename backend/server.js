@@ -3,6 +3,7 @@ const repack = require('js-repack');
 const cors = require('cors');
 require('dotenv').config();
 const { connectDB } = require('./config/db.js');
+const { errorHandler } = require('./middleware/error.js')
 const userRouter = require('./routes/userRoute.js');
 const foodRouter = require('./routes/foodRoute.js');
 const cartRouter = require('./routes/cartRoute.js');
@@ -29,6 +30,8 @@ app.use('/api/order', orderRouter);
 app.get("/", (req, res) => {
     res.send("API working");
 });
+
+app.use(errorHandler)
 
 app.listen(port, () => {
     console.log(`Server started on http://localhost:${port}`);

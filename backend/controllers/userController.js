@@ -2,28 +2,31 @@ const userModel = require("../models/userModel.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
+const { UnauthorizedError, NotFoundError, InternalServerError, BadRequestError } = require('../utils/errors.js')
 
 // login user
-const loginUser = async (req, res) => {
+const loginUser = async (req, res, next) => {
   const { email, password } = req.body;
   try {
     const user = await userModel.findOne({ email });
 
     if (!user) {
-      return res.json({ success: false, message: "User does not exist" });
+      throw new NotFoundError(`No user was found with email ${email}`)
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      return res.json({ success: false, message: "Invalid credentials" });
+      throw new UnauthorizedError(`Password for user ${email} is incorrect`)
     }
 
     const token = createToken(user._id);
     res.json({ success: true, token });
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: "Error" });
+    if (!error instanceof NotFoundError && !error instanceof UnauthorizedError){
+      error = new InternalServerError("Unexpected error ocurred. Please try again later")
+    }
+    next(error)
   }
 };
 
@@ -32,22 +35,22 @@ const createToken = (id) => {
 };
 
 // register user
-const registerUser = async (req, res) => {
+const registerUser = async (req, res, next) => {
   const { name, password, email } = req.body;
   try {
     // checking if user already exists
     const exists = await userModel.findOne({ email });
     if (exists) {
-      return res.json({ success: false, message: "User already exists" });
+      throw new UnauthorizedError(`The user with email ${email} has already been registered`)
     }
 
     // validating email format and password
     if (!validator.isEmail(email)) {
-      return res.json({ success: false, message: "Please enter a valid email" });
+      throw new BadRequestError(`The field "email" must be a valid email. Given email was ${email}`)
     }
 
     if (password.length < 8) {
-      return res.json({ success: false, message: "Please enter a strong password" });
+      throw new BadRequestError("Please enter a strong password")
     }
 
     // hashing user password
@@ -64,8 +67,10 @@ const registerUser = async (req, res) => {
     const token = createToken(user._id);
     res.json({ success: true, token });
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: "Error" });
+    if (!error instanceof BadRequestError && !error instanceof UnauthorizedError) {
+      error = new InternalServerError("Unexpected error occurred. Please try again later")
+    }
+    next(error)
   }
 };
 
