@@ -1,4 +1,4 @@
-import { CustomError, InternalServerError } from "../utils/errors"
+const { CustomError, InternalServerError } = require("../utils/errors")
 
 const errorHandler = (error, req, res, next) => {
   const isCustomError = error instanceof CustomError

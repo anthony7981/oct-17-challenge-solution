@@ -55,6 +55,14 @@
     padding: 2px;
 }
 
+.zoomable {
+  transition: transform 0.3s ease;
+}
+
+.zoomable:hover {
+  transform: scale(1.1);
+}
+
 @media (max-width:1050px){
     .explore-menu-text{
         max-width: 100%;

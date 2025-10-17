@@ -8,6 +8,7 @@ const userRouter = require('./routes/userRoute.js');
 const foodRouter = require('./routes/foodRoute.js');
 const cartRouter = require('./routes/cartRoute.js');
 const orderRouter = require('./routes/orderRoute.js');
+const path = require("path")
 
 // app config
 const app = express();
@@ -22,7 +23,7 @@ connectDB();
 
 // api endpoints
 app.use("/api/food", foodRouter);
-app.use("/images", express.static('uploads'));
+app.use("/images", express.static(path.join(__dirname, 'uploads')));
 app.use('/api/user', userRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/order', orderRouter);

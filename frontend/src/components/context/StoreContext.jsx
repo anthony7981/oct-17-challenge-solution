@@ -44,7 +44,7 @@ const StoreContextProvider = (props) => {
 
     const fetchFoodList = async () =>{
         const response = await axios.get(url+"/api/food/list");
-        setFoodList(response.data.data)
+        setFoodList(response.data.data.map(foodData => ({...foodData, image: `food${foodData.image?.split("food")[1]}`})))
     }
 
     const loadCartData = async (token) =>{
